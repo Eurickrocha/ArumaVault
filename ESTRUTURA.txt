@@ -1,0 +1,325 @@
+🌿 ARUMÃ VAULT v2.0 - ESTRUTURA FINAL
+══════════════════════════════════════════════════════════════
+
+📁 PROJECT STRUCTURE
+────────────────────
+
+aruma-vault/
+│
+├── 🎨 APLICAÇÃO (54.4 KB)
+│   ├── index.html         (10.2 KB)  - Interface web
+│   ├── app.js             (37.0 KB)  - Lógica e funcionalidades
+│   └── style.css          (16.3 KB)  - Estilos CSS
+│
+└── 📚 DOCUMENTAÇÃO (46.3 KB)
+    ├── README.md          (9.2 KB)   - Guia principal ⭐
+    ├── GUIA-LIGACOES.md   (6.3 KB)   - Tutorial de ligações
+    ├── FAQ.md             (7.4 KB)   - Perguntas frequentes
+    ├── CHANGELOG.md       (6.8 KB)   - Histórico versões
+    ├── QUICKSTART.txt     (8.7 KB)   - Início rápido
+    └── RESUMO-PROJETO.txt (7.9 KB)   - Este arquivo
+
+TOTAL: ~100 KB | Aplicação web completa, auto-contida, sem servidor
+
+
+💻 COMO USAR (SUPER SIMPLES)
+────────────────────────────
+
+1. Abra: index.html no navegador
+2. Crie: Uma senha forte (12+ caracteres)
+3. Pronto: Seu vault criptografado está pronto!
+
+
+🔗 NOVIDADES: SISTEMA DE LIGAÇÕES (Obsidian-style)
+──────────────────────────────────────────────────
+
+Use [[Nome da Nota]] para conectar:
+
+    "Esta tintura usa [[Bergamota]] e [[Lavanda]]
+     e está em desenvolvimento para [[Meu Novo Perfume]]"
+
+✓ Links azuis   = Nota existe (clicável)
+✓ Links vermelhos = Nota não criada
+✓ Backlinks      = Quem referencia esta nota
+✓ Grafo          = Visualização de todas as conexões
+
+
+📊 GRAFO VISUAL
+────────────────
+
+Ver todas as suas anotações conectadas:
+
+    Clique: "📊 Grafo" na barra lateral
+    ↓
+    Cada círculo = uma nota
+    Cada linha = uma conexão
+    Clique em um círculo = abre aquela nota
+    Cores diferentes = seções diferentes
+
+
+🔀 PAINEL DIREITO
+──────────────────
+
+Quando abre uma nota vê:
+
+    🔗 Ligações
+       └─ Outras notas que apontam para esta
+
+    👁️ Prévia
+       └─ Pré-visualização do conteúdo
+
+    🔀 Relacionamentos
+       └─ Todas as notas que esta cita
+
+
+⚡ ATALHOS
+──────────
+
+    Ctrl+N (ou Cmd+N)  →  Nova nota
+    Ctrl+F             →  Buscar
+    F5                 →  Recarregar
+
+
+✨ DESTAQUES DA v2.0
+────────────────────
+
+    ⭐ Ligações bidirecional tipo Obsidian
+    ⭐ Grafo visual interativo com vis.js
+    ⭐ Backlinks automáticos
+    ⭐ Painel de relacionamentos
+    ⭐ Documentação completa (46 KB)
+    ⭐ Design inspirado em Obsidian
+    ⭐ 100% responsivo
+    ⭐ Sem servidor, tudo local
+    ⭐ Criptografia AES-256
+
+
+🔐 SEGURANÇA
+─────────────
+
+✓ Criptografia: AES-256-GCM (militar-grade)
+✓ Derivação: PBKDF2-SHA256 (310.000 iterações)
+✓ Local Storage: Apenas seu navegador
+✓ Nenhum servidor: Tudo encriptado localmente
+✓ Auto-bloqueio: 15 minutos de inatividade
+✓ Backup: Exporte criptografado quando quiser
+
+
+📱 DISPOSITIVOS
+────────────────
+
+    Desktop   → Experiência completa ✅
+    Tablet    → Funciona bem ✅
+    Mobile    → Funciona (interface comprimida) ⚠️
+
+
+📊 COMPATIBILIDADE
+────────────────────
+
+Navegadores:
+    ✅ Chrome/Edge 91+
+    ✅ Firefox 88+
+    ✅ Safari 15+
+    ✅ Opera 77+
+    ❌ Internet Explorer (não suportado)
+
+Sistemas:
+    ✅ Windows
+    ✅ macOS
+    ✅ Linux
+    ✅ Android
+    ✅ iOS
+
+
+10 SEÇÕES PARA ORGANIZAR
+────────────────────────
+
+    🍃 Matérias-primas       Ingredientes olfativos
+    🧪 Tinturas              Macerações
+    🎼 Acordes               Combinações harmônicas
+    ✍️  Assinaturas           Fragrâncias assinadas
+    🍾 Fragrâncias           Produtos finais
+    📦 Produtos              Itens de mercado
+    📝 Ensaios               Testes e notas
+    👥 Fornecedores          Contatos
+    ⚗️  Químicos              Componentes sintéticos
+    🔗 Links                 Referências web
+    📚 Biblioteca            Livros e referências
+
+
+💾 BACKUP
+──────────
+
+EXPORTAR (fazer backup):
+    1. Clique "Exportar" → arquivo .json baixa
+    2. Guarde em local seguro
+    3. Pronto! Você tem backup criptografado
+
+IMPORTAR (restaurar):
+    1. Clique "Importar"
+    2. Selecione arquivo .json
+    3. Digite a senha
+    4. Vault restaurado!
+
+
+📖 DOCUMENTAÇÃO
+────────────────
+
+    README.md ⭐
+    └─ Tudo que você precisa saber
+       • Como começar
+       • Funcionalidades completas
+       • Segurança
+       • Exemplos de uso
+
+    GUIA-LIGACOES.md
+    └─ Tutorial de ligações
+       • Sintaxe [[nota]]
+       • Casos de uso
+       • Dicas e truques
+       • Estratégias avançadas
+
+    FAQ.md
+    └─ Perguntas frequentes
+       • Início rápido
+       • Troubleshooting
+       • Segurança
+       • Backup
+
+    CHANGELOG.md
+    └─ Histórico de versões
+       • O que mudou em v2.0
+       • Roadmap futuro
+       • Detalques técnicos
+
+    QUICKSTART.txt
+    └─ Começar agora
+       • 3 passos para começar
+       • Atalhos rápidos
+       • Troubleshooting rápido
+
+    RESUMO-PROJETO.txt
+    └─ Informações do projeto
+       • Estatísticas
+       • Capacidades
+       • Roadmap
+
+
+🎯 EXEMPLOS DE USO REAL
+────────────────────────
+
+EXEMPLO 1: Rastreando uma Tintura
+──────────────────────────────────
+
+    [Tintura] Bergamota Premium - VC01
+    
+    Matéria-prima: [[Bergamota Italiana]]
+    Concentração: 30%
+    Status: Filtrada (45 dias)
+    
+    Usada em:
+    - [[Acorde Fresh Citrus]]
+    - [[Meu Perfume Summer]]
+
+
+EXEMPLO 2: Acorde Conectado
+─────────────────────────────
+
+    [Acorde] Fresh Citrus
+    
+    Tinturas:
+    - [[Bergamota Premium - VC01]] 40%
+    - [[Limão Verde - VC03]] 30%
+    - [[Lavanda - FL02]] 20%
+    - [[Gengibre - ESP02]] 10%
+    
+    Fragrâncias usando:
+    - [[Meu Perfume Summer]]
+    - [[Colônia Fresh Air]]
+
+
+EXEMPLO 3: Fragrância Final
+──────────────────────────────
+
+    [Fragrância] Meu Perfume Summer
+    
+    Acordes:
+    - Topo: [[Fresh Citrus]] 30%
+    - Coração: [[Floral Branco]] 40%
+    - Fundo: [[Amadeirado Suave]] 30%
+    
+    Matérias:
+    [[Bergamota Italiana]]
+    [[Jasmim Sambac]]
+    [[Cedro Virginiano]]
+
+
+🚀 COMECE AGORA
+────────────────
+
+1. Abra: index.html
+2. Digite: Sua senha mestre
+3. Clique: "Novo"
+4. Escreva: Use [[Nota]] para ligações
+5. Salve: Vault criptografado!
+6. Explore: Clique "📊 Grafo"
+
+
+⚠️ IMPORTANTE
+───────────────
+
+    🔒 Criptografia forte
+       → Ninguém acessa sem sua senha
+
+    💾 Backup regularmente
+       → Exporte semanalmente
+
+    🔑 Não esqueça a senha
+       → Sem recuperação (é segurança!)
+
+    🖥️ Use máquina confiável
+       → Não públicos/compartilhados
+
+
+🌟 PRÓXIMAS VERSÕES (ROADMAP)
+──────────────────────────────
+
+v2.1
+    • Busca global avançada
+    • Sugestão de ligações automática
+    • Histórico de versões
+
+v2.2
+    • Sincronização nuvem (opcional)
+    • Compartilhamento seguro
+    • Colaboração
+
+v3.0
+    • Editor markdown completo
+    • Imagens
+    • Gráficos
+    • Templates
+    • Automação
+
+
+❓ DÚVIDAS?
+──────────
+
+    Leia README.md
+    Consulte FAQ.md
+    Veja GUIA-LIGACOES.md
+
+
+═══════════════════════════════════════════════════════════════════
+
+✅ TUDO PRONTO! Abra index.html e comece a organizar suas notas.
+
+A experiência Obsidian agora está no seu navegador, 
+criptografada e sob seu controle total.
+
+Criado para fragrâncias, funciona para qualquer tipo de notas
+conectadas em rede!
+
+═══════════════════════════════════════════════════════════════════
+
+Versão 2.0 | Arumã Vault | 2024 | ~100 KB | Sem servidor | 🔒 Encriptado

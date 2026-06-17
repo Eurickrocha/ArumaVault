@@ -1,0 +1,305 @@
+╔════════════════════════════════════════════════════════════════════╗
+║                  🌿 ARUMÃ VAULT - QUICK START                      ║
+║                    Versão 2.0 - Edição Avançada                    ║
+╚════════════════════════════════════════════════════════════════════╝
+
+📁 ARQUIVOS DO PROJETO
+──────────────────────
+
+✓ index.html          Aplicação web (abra no navegador)
+✓ app.js              Lógica completa (37KB)
+✓ style.css           Estilos melhorados (17KB)
+
+📚 DOCUMENTAÇÃO
+──────────────
+
+✓ README.md           Guia completo e detalhado
+✓ GUIA-LIGACOES.md    Tutorial de ligações [[nota]]
+✓ FAQ.md              Perguntas frequentes
+✓ CHANGELOG.md        Histórico de versões
+
+
+🚀 COMO COMEÇAR (3 PASSOS)
+──────────────────────────
+
+1️⃣  ABRIR NO NAVEGADOR
+    └─ Abra: index.html
+    └─ Use: Chrome, Firefox, Safari, Edge (recentes)
+
+2️⃣  CRIAR SENHA
+    └─ Digite senha forte (mín 12 caracteres)
+    └─ Confirme a senha
+    └─ Seu vault está pronto!
+
+3️⃣  CRIAR PRIMEIRA NOTA
+    └─ Clique "Novo" ou Ctrl+N
+    └─ Preencha os campos
+    └─ Use [[Nota]] para ligações
+    └─ Clique "Salvar"
+
+
+🔗 SISTEMA DE LIGAÇÕES (Obsidian-like)
+───────────────────────────────────────
+
+Use [[Nome da Nota]] para conectar:
+
+    Exemplo:
+    Esta tintura usa [[Bergamota Premium]] como base
+    e está relacionada com [[Acorde Floral V2]]
+
+    Resultado:
+    ✓ Links azuis = nota existe (clique para abrir)
+    ✓ Links vermelhos = nota ainda não criada
+    ✓ Backlinks = quem referencia esta nota
+
+
+📊 GRAFO VISUAL
+───────────────
+
+Ver todas as ligações como círculos conectados:
+
+    1. Clique "📊 Grafo" na barra lateral
+    2. Cada ponto = uma nota
+    3. Linhas = conexões entre notas
+    4. Clique em um nó = abre aquela nota
+    5. Controles: Zoom, alternar física
+
+
+🔀 PAINEL DIREITO (Sidebar)
+────────────────────────────
+
+Quando abre uma nota:
+
+    🔗 Ligações
+    └─ Mostra quem referencia esta nota
+
+    👁 Prévia
+    └─ Pré-visualização do conteúdo
+
+    🔀 Relacionamentos
+    └─ Todas as notas que esta cita
+
+
+⚡ ATALHOS DE TECLADO
+─────────────────────
+
+    Ctrl+N (Cmd+N)  →  Novo registro
+    Ctrl+F          →  Buscar
+    F5              →  Recarregar
+    Ctrl+,          →  Configurações (futura)
+
+
+🔐 SEGURANÇA
+────────────
+
+✓ Criptografia AES-256-GCM (militar)
+✓ Nenhum servidor - tudo local
+✓ Auto-bloqueio: 15 minutos
+✓ Troca de senha: reencripta tudo
+
+Boas práticas:
+    • Use senha forte (12+ caracteres)
+    • Exporte backup semanalmente
+    • Guarde backups em local seguro
+    • Não compartilhe a senha
+
+
+💾 BACKUP & RESTAURAÇÃO
+───────────────────────
+
+EXPORTAR (Backup):
+    1. Clique "Exportar" na barra lateral
+    2. Arquivo .json será baixado
+    3. Guarde em local seguro
+
+IMPORTAR (Restaurar):
+    1. Clique "Importar"
+    2. Selecione arquivo .json
+    3. Digite a senha
+    4. Vault será restaurado
+
+
+10 SEÇÕES DISPONÍVEIS
+─────────────────────
+
+    🍃 Matérias-primas      Ingredientes olfativos
+    🧪 Tinturas             Macerações
+    🎼 Acordes              Combinações
+    ✍️  Assinaturas          Fragrâncias especiais
+    🍾 Fragrâncias          Produtos finais
+    📦 Produtos             Itens de mercado
+    📝 Ensaios              Testes e notas
+    👥 Fornecedores         Contatos
+    ⚗️  Químicos             Componentes sintéticos
+    🔗 Links                Referências web
+    📚 Biblioteca           Livros e referências
+
+
+📱 USANDO EM MÚLTIPLOS DISPOSITIVOS
+────────────────────────────────────
+
+Cada navegador = vault separado
+
+Para sincronizar:
+    Desktop Chrome      →  Exporte
+    Email backup.json   →  
+    Mobile Chrome       →  Importe
+
+
+🎯 CASO DE USO: TINTURA
+───────────────────────
+
+[Tintura] Bergamota Premium - VC01
+
+Matéria-prima: [[Bergamota Italiana]]
+Álcool: [[Álcool de Cereais 96%]]
+
+Status: Filtrada (45 dias)
+
+Notas:
+    Aroma excepcional!
+    Usada em:
+    - [[Acorde Fresh Citrus]]
+    - [[Meu Perfume Summer]]
+
+
+🎯 CASO DE USO: ACORDE
+──────────────────────
+
+[Acorde] Fresh Citrus
+
+Tinturas:
+    - [[Bergamota Premium - VC01]] 40%
+    - [[Limão Verde - VC03]] 30%
+    - [[Laranja Doce - VC02]] 20%
+    - [[Gengibre - ESP02]] 10%
+
+Fragrâncias:
+    - [[Meu Perfume Summer]]
+    - [[Colônia Fresh Air]]
+
+
+🎯 CASO DE USO: FRAGRÂNCIA
+──────────────────────────
+
+[Fragrância] Meu Perfume Summer
+
+Conceito: Fresco, sofisticado, verão
+
+Acordes:
+    - Topo: [[Fresh Citrus]] 30%
+    - Coração: [[Floral Branco]] 40%
+    - Fundo: [[Amadeirado Suave]] 30%
+
+Matérias principais:
+    [[Bergamota Italiana]]
+    [[Jasmim Sambac]]
+    [[Cedro Virginiano]]
+
+
+⚠️  TROUBLESHOOTING RÁPIDO
+──────────────────────────
+
+Grafo vazio?
+    → Crie ligações com [[Nota]]
+    → Recarregue a página
+
+Ligações não funcionam?
+    → Verifique se a ficha existe
+    → Maiúsculas/minúsculas e acentos são normalizados
+    → Use alias quando quiser outro texto: [[Bergamota|bergamota cítrica]]
+
+Vault desapareceu?
+    → Pode ser cache limpo
+    → Use backup anterior
+
+Esqueci a senha?
+    → Sem recuperação (AES-256)
+    → Use backup se tiver
+
+
+📖 DOCUMENTAÇÃO COMPLETA
+────────────────────────
+
+Para guias detalhados, leia:
+
+    README.md          → Tudo sobre Arumã Vault
+    GUIA-LIGACOES.md   → Como usar ligações
+    FAQ.md             → Perguntas frequentes
+    CHANGELOG.md       → Histórico de mudanças
+
+
+💡 DICAS PRO
+────────────
+
+1. Use nomes consistentes em todo vault
+2. Crie ligações bidirecionais (A→B e B→A)
+3. Exporte regularmente
+4. Explore grafo para descobrir padrões
+5. Use backups como histórico
+
+
+🌐 COMPATIBILIDADE
+──────────────────
+
+✓ Chrome/Edge 91+
+✓ Firefox 88+
+✓ Safari 15+
+✓ Opera 77+
+✗ Internet Explorer (não suportado)
+
+
+📊 PERFORMANCE ESPERADA
+────────────────────────
+
+100 notas         → Muito rápido
+500 notas         → Rápido
+1000+ notas       → Considerável para grafo
+5000+ notas       → Lento, considere split
+
+
+🎨 DESIGN INSPIRADO EM
+───────────────────────
+
+    Obsidian       → Ligações e grafo
+    Roam Research  → Sistema de conexões
+    Notion         → Design limpo
+    Logseq         → Funcionalidades
+
+
+✨ V2.0 - NOVIDADES
+───────────────────
+
+✓ Sistema de ligações bidirecional
+✓ Grafo visual interativo
+✓ Backlinks automáticos
+✓ Painel de relacionamentos
+✓ Documentação completa
+✓ Responsivo melhorado
+
+
+🔄 UPGRADE DE V1
+─────────────────
+
+Se vinha de v1.5:
+    ✓ Backward compatible
+    ✓ Importe backups antigos
+    ✓ Senhas antigas funcionam
+    ✓ Nenhuma migração necessária
+
+
+📞 SUPORTE
+──────────
+
+Dúvidas?
+    1. Leia README.md
+    2. Leia GUIA-LIGACOES.md
+    3. Procure em FAQ.md
+    4. Verifique console (F12)
+
+
+═══════════════════════════════════════════════════════════════════════
+
+Pronto para começar? Abra index.html e crie sua primeira nota! 🚀
+
+═══════════════════════════════════════════════════════════════════════

@@ -1,0 +1,514 @@
+﻿﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Arumã Vault - Biblioteca Olfativa</title>
+  <meta name="description" content="Arumã Vault: cofre local para biblioteca olfativa, tinturas, acordes, matérias-primas, fórmulas, estoque e memória criativa.">
+  <meta name="theme-color" content="#2f6f5e">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href='data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"%3E%3Crect width="64" height="64" rx="18" fill="%231d332c"/%3E%3Crect x="12" y="12" width="16" height="16" rx="4" fill="%232f6f5e"/%3E%3Crect x="36" y="12" width="16" height="16" rx="4" fill="%239b5e34"/%3E%3Crect x="12" y="36" width="16" height="16" rx="4" fill="%23d4a76a"/%3E%3Crect x="36" y="36" width="16" height="16" rx="4" fill="%23326d8c"/%3E%3C/svg%3E'>
+
+  <meta property="og:title" content="Arumã Vault">
+  <meta property="og:description" content="Biblioteca olfativa artesanal para o Codex Arumã.">
+  <meta property="og:type" content="website">
+
+  <link rel="preconnect" href="https://unpkg.com">
+  <link rel="dns-prefetch" href="https://unpkg.com">
+
+  <link rel="stylesheet" href="https://unpkg.com/vis-network@9.1.9/styles/vis-network.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <noscript>
+    <div class="noscript-message">
+      Ative o JavaScript para abrir o Arumã Vault.
+    </div>
+  </noscript>
+
+  <a class="sr-only" href="#content">Ir para o conteúdo principal</a>
+
+  <div id="splash-screen" class="splash-screen" aria-hidden="true">
+    <div class="splash-content">
+      <div class="brand-mark large" aria-hidden="true">
+        <span></span>
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+      <p>Abrindo o Codex Arumã...</p>
+    </div>
+  </div>
+
+  <div id="app" class="app-shell">
+    <aside class="sidebar" aria-label="Menu principal">
+      <div class="sidebar-brand">
+        <div class="brand-mark small" aria-hidden="true">
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+
+        <div>
+          <p>Arumã</p>
+          <strong>Vault</strong>
+        </div>
+      </div>
+
+      <nav id="section-nav" class="nav-list" aria-label="Seções do cofre">
+        <button class="nav-button active" type="button" data-section="dashboard">
+          <span data-icon="chart"></span>
+          Visão geral
+        </button>
+
+        <button class="nav-button" type="button" data-section="calendario">
+          <span data-icon="calendar"></span>
+          Calendário
+        </button>
+
+        <button class="nav-button" type="button" data-section="laboratorio">
+          <span data-icon="timer"></span>
+          Laboratório
+        </button>
+
+        <button class="nav-button" type="button" data-section="degustacao">
+          <span data-icon="sparkle"></span>
+          Degustação
+        </button>
+
+        <button class="nav-button" type="button" data-section="materias">
+          <span data-icon="leaf"></span>
+          Matérias-primas
+        </button>
+
+        <button class="nav-button" type="button" data-section="tinturas">
+          <span data-icon="flask"></span>
+          Tinturas
+        </button>
+
+        <button class="nav-button" type="button" data-section="acordes">
+          <span data-icon="layers"></span>
+          Acordes
+        </button>
+
+        <button class="nav-button" type="button" data-section="assinaturas">
+          <span data-icon="signature"></span>
+          Assinaturas
+        </button>
+
+        <button class="nav-button" type="button" data-section="perfumes">
+          <span data-icon="bottle"></span>
+          Fragrâncias
+        </button>
+
+        <button class="nav-button" type="button" data-section="produtos">
+          <span data-icon="package"></span>
+          Produtos
+        </button>
+
+        <button class="nav-button" type="button" data-section="embalagens">
+          <span data-icon="package"></span>
+          Embalagens
+        </button>
+
+        <button class="nav-button" type="button" data-section="estoque">
+          <span data-icon="box"></span>
+          Estoque
+        </button>
+
+        <button class="nav-button" type="button" data-section="grafo">
+          <span data-icon="network"></span>
+          Grafo
+        </button>
+
+        <button class="nav-button" type="button" data-section="marca">
+          <span data-icon="sparkle"></span>
+          Marca
+        </button>
+
+        <button class="nav-button" type="button" data-section="configuracoes">
+          <span data-icon="settings"></span>
+          Configurações
+        </button>
+
+        <button class="nav-button" type="button" data-section="lixeira">
+          <span data-icon="trash"></span>
+          Lixeira
+        </button>
+
+        <button class="nav-button" type="button" data-section="ensaios">
+          <span data-icon="file"></span>
+          Ensaios
+        </button>
+
+        <button class="nav-button" type="button" data-section="fornecedores">
+          <span data-icon="users"></span>
+          Fornecedores
+        </button>
+
+        <button class="nav-button" type="button" data-section="quimicos">
+          <span data-icon="atom"></span>
+          Químicos
+        </button>
+
+        <button class="nav-button" type="button" data-section="links">
+          <span data-icon="link"></span>
+          Links
+        </button>
+
+        <button class="nav-button" type="button" data-section="biblioteca">
+          <span data-icon="book"></span>
+          Biblioteca
+        </button>
+      </nav>
+
+      <div class="vault-tools" aria-label="Ferramentas do cofre">
+        <button id="export-button" class="tool-button" type="button">
+          <span data-icon="download"></span>
+          Exportar
+        </button>
+
+        <label class="tool-button" for="import-file">
+          <span data-icon="upload"></span>
+          Importar
+        </label>
+
+        <input id="import-file" class="sr-only" type="file" accept=".json,application/json">
+      </div>
+    </aside>
+
+    <main class="workspace">
+      <header class="topbar">
+        <div>
+          <p id="section-kicker" class="eyebrow">Cofre local</p>
+          <h1 id="section-title">Visão geral</h1>
+        </div>
+
+        <div class="topbar-actions">
+          <label class="search-field" for="search-input">
+            <span data-icon="search"></span>
+            <input
+              id="search-input"
+              type="search"
+              placeholder="Buscar no cofre"
+              autocomplete="off"
+              spellcheck="false"
+              aria-label="Buscar no cofre"
+            >
+          </label>
+
+          <button id="add-button" class="primary-button" type="button" title="Nova ficha (Ctrl+N)">
+            <span data-icon="plus"></span>
+            <span class="button-text">Nova Ficha</span>
+          </button>
+
+          <button id="template-button" class="secondary-button hidden" type="button" title="Usar template pronto">
+            <span data-icon="layers"></span>
+            <span class="button-text">Usar Template</span>
+          </button>
+        </div>
+      </header>
+
+      <div id="status-message" class="status-message hidden" role="status" aria-live="polite"></div>
+      <div id="search-results" class="search-results" aria-live="polite"></div>
+
+      <section id="content" class="content-area" aria-live="polite" tabindex="-1"></section>
+    </main>
+
+    <aside class="right-sidebar" id="right-sidebar" aria-label="Painel de relações">
+      <div class="sidebar-toggle">
+        <button id="toggle-right-sidebar" class="icon-button" type="button" title="Fechar painel" aria-label="Fechar painel lateral">
+          <span data-icon="chevron-right"></span>
+        </button>
+      </div>
+
+      <div id="right-sidebar-content" class="sidebar-content">
+        <div id="backlinks-panel" class="panel hidden">
+          <h2 class="panel-title">ðŸ”— Ligações</h2>
+          <div id="backlinks-list" class="links-list"></div>
+        </div>
+
+        <div id="preview-panel" class="panel hidden">
+          <h2 class="panel-title">ðŸ‘ Prévia</h2>
+          <div id="preview-content" class="preview-content"></div>
+        </div>
+
+        <div id="relationships-panel" class="panel">
+          <h2 class="panel-title">ðŸ”€ Relacionamentos</h2>
+          <div id="relationships-list" class="relationships-list"></div>
+        </div>
+
+        <div id="suggestions-panel" class="panel hidden">
+          <h2 class="panel-title">Associações sugeridas</h2>
+          <div id="suggestions-list" class="suggestions-list"></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <dialog id="editor-dialog" class="editor-dialog" aria-labelledby="dialog-title">
+    <form id="editor-form" class="editor-form">
+      <header class="dialog-header">
+        <div>
+          <p id="dialog-kicker" class="eyebrow">Registro</p>
+          <h2 id="dialog-title">Novo registro</h2>
+        </div>
+
+        <div class="dialog-header-actions">
+          <button id="editor-export-recipe-btn" class="icon-button hidden" type="button" title="Exportar receita" aria-label="Exportar receita">
+            <span data-icon="download"></span>
+          </button>
+
+          <button id="editor-copy-link-btn" class="icon-button hidden" type="button" title="Copiar ligação da ficha" aria-label="Copiar ligação da ficha">
+            <span data-icon="link"></span>
+          </button>
+
+          <button id="editor-history-btn" class="icon-button hidden" type="button" title="Histórico de versões" aria-label="Histórico de versões">
+            <span data-icon="history"></span>
+          </button>
+
+          <button id="editor-compare-btn" class="icon-button hidden" type="button" title="Comparar com versão anterior" aria-label="Comparar com versão anterior">
+            <span data-icon="layers"></span>
+          </button>
+
+          <button id="dialog-close" class="icon-button" type="button" aria-label="Fechar editor">
+            <span data-icon="x"></span>
+          </button>
+        </div>
+      </header>
+
+      <div id="editor-view-container">
+        <div id="editor-fields" class="editor-fields"></div>
+        <div id="history-view" class="history-view hidden"></div>
+      </div>
+
+      <div class="dialog-help-text">
+        ðŸ’¡ Use <code>[[Nome da nota]]</code> para criar ligações
+      </div>
+
+      <footer class="dialog-actions">
+        <button id="editor-delete" class="danger-button" type="button">
+          <span data-icon="trash"></span>
+          Excluir
+        </button>
+
+        <div class="dialog-action-group">
+          <span id="editor-save-status" class="form-message" aria-live="polite"></span>
+
+          <button id="editor-duplicate" class="secondary-button hidden" type="button">
+            <span data-icon="layers"></span>
+            Duplicar
+          </button>
+
+          <button id="editor-cancel" class="secondary-button" type="button">Cancelar</button>
+
+          <button class="primary-button" type="submit">
+            <span data-icon="save"></span>
+            Salvar
+          </button>
+        </div>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog id="graph-dialog" class="graph-dialog" aria-labelledby="graph-title">
+    <div class="graph-header">
+      <h2 id="graph-title">Grafo de Ligações</h2>
+
+      <div class="graph-header-actions">
+        <button id="graph-export-image" class="secondary-button" type="button">Exportar PNG</button>
+        <button id="graph-export-svg" class="secondary-button" type="button">Exportar SVG</button>
+        <button id="graph-export-json" class="secondary-button" type="button">Exportar JSON</button>
+      </div>
+
+      <button id="graph-close" class="icon-button" type="button" aria-label="Fechar grafo">
+        <span data-icon="x"></span>
+      </button>
+    </div>
+
+    <div class="graph-body">
+      <div class="graph-toolbar">
+        <label>
+          Seção
+          <select id="graph-filter-section">
+            <option value="">Todas</option>
+          </select>
+        </label>
+
+        <label>
+          Coleção
+          <select id="graph-filter-collection">
+            <option value="">Todas</option>
+          </select>
+        </label>
+
+        <label>
+          Família Olfativa
+          <select id="graph-filter-family">
+            <option value="">Todas</option>
+          </select>
+        </label>
+
+        <label>
+          Preset
+          <select id="graph-preset-select">
+            <option value="">Sem preset</option>
+          </select>
+        </label>
+
+        <label>
+          Buscar
+          <input id="graph-search" type="search" placeholder="Título, código ou tag" autocomplete="off">
+        </label>
+
+        <label>
+          Mín. conexões
+          <input id="graph-min-connections" type="range" min="0" max="10" value="0">
+          <span id="graph-min-connections-value">0</span>
+        </label>
+
+        <label class="checkbox-label graph-checkbox">
+          <input type="checkbox" id="graph-show-orphans" checked>
+          <span>Órfãs</span>
+        </label>
+
+        <label class="checkbox-label graph-checkbox">
+          <input type="checkbox" id="graph-show-broken" checked>
+          <span>Links quebrados</span>
+        </label>
+
+        <label class="checkbox-label graph-checkbox">
+          <input type="checkbox" id="graph-show-mentions" checked>
+          <span>Menções</span>
+        </label>
+
+        <label class="checkbox-label graph-checkbox">
+          <input type="checkbox" id="graph-show-solvents" checked>
+          <span>Solventes</span>
+        </label>
+
+        <label class="checkbox-label graph-checkbox">
+          <input type="checkbox" id="graph-show-formulas" checked>
+          <span>Fórmulas</span>
+        </label>
+
+        <button id="graph-reset-filters" class="secondary-button graph-reset-button" type="button">Limpar filtros</button>
+        <button id="graph-preset-save" class="secondary-button graph-reset-button" type="button">Salvar preset</button>
+        <button id="graph-preset-delete" class="secondary-button graph-reset-button" type="button">Excluir preset</button>
+      </div>
+
+      <div id="graph-network" class="graph-network" role="img" aria-label="Grafo visual de ligações entre fichas"></div>
+      <aside id="graph-side-panel" class="graph-side-panel" aria-label="Detalhes do grafo"></aside>
+    </div>
+
+    <div class="graph-controls">
+      <button id="graph-zoom-fit" class="icon-button" type="button" title="Ajustar zoom" aria-label="Ajustar zoom do grafo">
+        <span data-icon="zoom"></span>
+      </button>
+
+      <button id="graph-physics-toggle" class="icon-button" type="button" title="Alternar física" aria-label="Alternar física do grafo">
+        <span data-icon="play"></span>
+      </button>
+    </div>
+  </dialog>
+
+  <dialog id="confirm-dialog" aria-labelledby="confirm-title">
+    <form method="dialog" class="confirm-form">
+      <h2 id="confirm-title">Título da Confirmação</h2>
+      <p id="confirm-message">Mensagem de confirmação.</p>
+
+      <div class="dialog-actions">
+        <button id="confirm-cancel" value="cancel" class="secondary-button" type="button">Cancelar</button>
+        <button id="confirm-ok" value="confirm" class="primary-button" type="submit">Confirmar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="prompt-dialog" aria-labelledby="prompt-title">
+    <form method="dialog" class="prompt-form">
+      <h2 id="prompt-title">Título do Prompt</h2>
+      <p id="prompt-message">Mensagem do prompt.</p>
+
+      <input type="text" id="prompt-input" required autocomplete="off">
+
+      <div class="dialog-actions">
+        <button id="prompt-cancel" value="cancel" class="secondary-button" type="button">Cancelar</button>
+        <button id="prompt-ok" value="confirm" class="primary-button" type="submit">Confirmar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="select-section-dialog" aria-labelledby="select-section-title">
+    <form method="dialog" class="prompt-form">
+      <h2 id="select-section-title">Criar Nova Nota</h2>
+      <p id="select-section-message">Selecione a seção para a nova nota.</p>
+
+      <select id="select-section-input" required></select>
+
+      <div class="dialog-actions">
+        <button value="cancel" class="secondary-button" type="button">Cancelar</button>
+        <button value="confirm" class="primary-button" type="submit">Criar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="template-dialog" aria-labelledby="template-title">
+    <form method="dialog" class="prompt-form">
+      <h2 id="template-title">Escolher template</h2>
+      <p id="template-message">Selecione um template pronto para iniciar mais rápido.</p>
+
+      <select id="template-select" required></select>
+      <div id="template-description" class="export-description"></div>
+
+      <div class="dialog-actions">
+        <button id="template-cancel" value="cancel" class="secondary-button" type="button">Cancelar</button>
+        <button id="template-ok" value="confirm" class="primary-button" type="submit">Usar template</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="import-dialog" aria-labelledby="import-title">
+    <form method="dialog" class="prompt-form">
+      <h2 id="import-title">Importar dados</h2>
+      <p id="import-message">Como você deseja importar estes dados?</p>
+      <div class="dialog-actions" style="flex-direction: column; gap: 8px;">
+        <button value="merge" class="primary-button" type="submit" style="width: 100%;">Mesclar com os dados atuais</button>
+        <button value="replace" class="secondary-button" type="submit" style="width: 100%; border-color: var(--clay); color: var(--clay);">Substituir todo o cofre</button>
+        <button value="cancel" class="secondary-button" type="button" id="import-cancel" style="width: 100%;">Cancelar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="export-dialog" aria-labelledby="export-title">
+    <form method="dialog" class="prompt-form export-form">
+      <h2 id="export-title">Exportar dados</h2>
+      <p id="export-message">Escolha o pacote que deseja exportar do cofre.</p>
+
+      <label for="export-type-select">Pacote de exportação</label>
+      <select id="export-type-select" required></select>
+
+      <label for="export-format-select">Formato</label>
+      <select id="export-format-select" required>
+        <option value="json">JSON</option>
+        <option value="csv">CSV</option>
+        <option value="pdf">HTML para impress?o</option>
+      </select>
+
+      <div id="export-description" class="export-description"></div>
+
+      <div class="dialog-actions">
+        <button id="export-cancel" value="cancel" class="secondary-button" type="button">Cancelar</button>
+        <button id="export-ok" value="confirm" class="primary-button" type="submit">Exportar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script defer src="https://unpkg.com/vis-network@9.1.9/standalone/umd/vis-network.min.js"></script>
+  <script defer src="sections.js"></script>
+  <script defer src="app.js"></script>
+  <script defer src="dashboard.js"></script>
+</body>
+</html>

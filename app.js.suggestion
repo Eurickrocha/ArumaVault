@@ -1,0 +1,206 @@
+// Este é um arquivo de sugestão para a lógica principal de login e criação do vault.
+// Ele foi projetado para ser robusto e fornecer mensagens de erro claras.
+// Você pode adaptar e integrar esta lógica ao seu arquivo app.js existente.
+
+// --- LÓGICA CENTRAL DE CRIPTOGRAFIA E VAULT ---
+
+/**
+ * Deriva uma chave de criptografia a partir de uma senha usando PBKDF2.
+ * @param {string} password A senha do usuário.
+ * @param {Uint8Array} salt O salt a ser usado.
+ * @returns {Promise<CryptoKey>} A chave derivada.
+ */
+async function deriveKey(password, salt) {
+    const enc = new TextEncoder();
+    const passwordBuffer = enc.encode(password);
+    const importedKey = await crypto.subtle.importKey(
+        'raw',
+        passwordBuffer,
+        { name: 'PBKDF2' },
+        false,
+        ['deriveKey']
+    );
+
+    return crypto.subtle.deriveKey(
+        {
+            name: 'PBKDF2',
+            salt: salt,
+            iterations: 310000,
+            hash: 'SHA-256',
+        },
+        importedKey,
+        { name: 'AES-GCM', length: 256 },
+        true,
+        ['encrypt', 'decrypt']
+    );
+}
+
+/**
+ * Descriptografa os dados do vault.
+ * @param {string} password A senha do usuário.
+ * @param {string} vaultString Os dados do vault em string, vindos do localStorage.
+ * @returns {Promise<object>} Os dados do vault descriptografados como um objeto.
+ */
+async function decryptVault(password, vaultString) {
+    try {
+        const vaultData = JSON.parse(vaultString);
+        // O salt e o IV foram salvos como strings, precisam ser convertidos de volta para Uint8Array
+        const salt = new Uint8Array(vaultData.salt.split(',').map(Number));
+        const iv = new Uint8Array(vaultData.iv.split(',').map(Number));
+        const encryptedData = new Uint8Array(atob(vaultData.encrypted).split('').map(c => c.charCodeAt(0)));
+
+        const key = await deriveKey(password, salt);
+
+        // A descriptografia falhará aqui se a senha estiver errada, lançando uma exceção.
+        const decryptedContent = await crypto.subtle.decrypt(
+            {
+                name: 'AES-GCM',
+                iv: iv,
+            },
+            key,
+            encryptedData
+        );
+
+        const dec = new TextDecoder();
+        const decryptedJSON = dec.decode(decryptedContent);
+        return JSON.parse(decryptedJSON);
+    } catch (error) {
+        console.error("Falha na descriptografia:", error);
+        // Este é o ponto de falha mais comum.
+        // Se for uma DOMException ou OperationError, é quase certo que a senha está errada.
+        if (error.name === 'OperationError' || error.name === 'DOMException') {
+            throw new Error("Senha incorreta ou vault corrompido.");
+        }
+        // Também pode ser um erro de parsing do JSON se os dados estiverem malformados.
+        throw new Error("Falha ao ler os dados do vault. O arquivo pode estar corrompido.");
+    }
+}
+
+/**
+ * Criptografa e salva um novo vault no localStorage.
+ * @param {string} password A senha do usuário.
+ * @param {object} data Os dados iniciais do vault a serem criptografados.
+ * @returns {Promise<void>}
+ */
+async function createAndSaveVault(password, data = { notes: [], config: {} }) {
+    try {
+        const salt = crypto.getRandomValues(new Uint8Array(16));
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const key = await deriveKey(password, salt);
+
+        const enc = new TextEncoder();
+        const encodedData = enc.encode(JSON.stringify(data));
+
+        const encryptedContent = await crypto.subtle.encrypt(
+            {
+                name: 'AES-GCM',
+                iv: iv,
+            },
+            key,
+            encodedData
+        );
+
+        const encryptedBase64 = btoa(String.fromCharCode.apply(null, new Uint8Array(encryptedContent)));
+
+        const vaultToStore = {
+            // Salva o salt e o iv como strings de números para evitar problemas com JSON.stringify
+            salt: Array.from(salt).join(','),
+            iv: Array.from(iv).join(','),
+            iterations: 310000,
+            encrypted: encryptedBase64,
+            exportDate: new Date().toISOString(),
+        };
+
+        localStorage.setItem('aruma-vault', JSON.stringify(vaultToStore));
+    } catch (error) {
+        console.error("Falha na criação do vault:", error);
+        throw new Error("Não foi possível criar o vault. Verifique as permissões do navegador e o console para mais detalhes.");
+    }
+}
+
+
+// --- LÓGICA DA INTERFACE E MANIPULAÇÃO DE EVENTOS ---
+
+// Este é um exemplo simplificado de como você pode estruturar a lógica da sua interface.
+// Você precisará substituir os seletores ('#login-view', etc.) pelos IDs reais dos seus elementos HTML.
+
+document.addEventListener('DOMContentLoaded', () => {
+    const loginView = document.getElementById('login-view'); // Div da tela de login
+    const setupView = document.getElementById('setup-view'); // Div da tela de criação
+    const mainAppView = document.getElementById('main-app-view'); // Div principal do seu app
+    const vaultData = localStorage.getItem('aruma-vault');
+
+    if (vaultData) {
+        // Vault existe, mostra a tela de login
+        if(loginView) loginView.style.display = 'block';
+        if(setupView) setupView.style.display = 'none';
+        if(mainAppView) mainAppView.style.display = 'none';
+    } else {
+        // Nenhum vault, mostra a tela de criação
+        if(loginView) loginView.style.display = 'none';
+        if(setupView) setupView.style.display = 'block';
+        if(mainAppView) mainAppView.style.display = 'none';
+    }
+
+    // --- Manipulador do formulário de Login ---
+    const loginForm = document.getElementById('login-form');
+    if (loginForm) {
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const passwordInput = document.getElementById('password-input');
+            const loginError = document.getElementById('login-error');
+            const password = passwordInput.value;
+            if(loginError) loginError.textContent = ''; // Limpa erros anteriores
+
+            try {
+                // TODO: Mostrar um indicador de carregamento
+                const decryptedData = await decryptVault(password, vaultData);
+                console.log("Vault descriptografado com sucesso!");
+
+                // IMPORTANTE: Aqui você inicializaria sua aplicação com os dados descriptografados.
+                // Ex: window.VAULT_DATA = decryptedData; initializeMainApp(decryptedData);
+
+                // Esconde a tela de login e mostra a aplicação principal
+                if(loginView) loginView.style.display = 'none';
+                if(mainAppView) mainAppView.style.display = 'block';
+
+            } catch (error) {
+                // Exibe o erro para o usuário
+                if(loginError) loginError.textContent = error.message;
+            } finally {
+                // TODO: Esconder o indicador de carregamento
+            }
+        });
+    }
+
+    // --- Manipulador do formulário de Criação de Novo Vault ---
+    const setupForm = document.getElementById('setup-form');
+    if (setupForm) {
+        setupForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const newPasswordInput = document.getElementById('new-password');
+            const confirmPasswordInput = document.getElementById('confirm-password');
+            const setupError = document.getElementById('setup-error');
+            const newPassword = newPasswordInput.value;
+            const confirmPassword = confirmPasswordInput.value;
+            if(setupError) setupError.textContent = '';
+
+            if (newPassword.length < 12) {
+                if(setupError) setupError.textContent = "A senha deve ter no mínimo 12 caracteres.";
+                return;
+            }
+            if (newPassword !== confirmPassword) {
+                if(setupError) setupError.textContent = "As senhas não coincidem.";
+                return;
+            }
+
+            try {
+                await createAndSaveVault(newPassword);
+                alert("Vault criado com sucesso! A página será recarregada para você fazer o login.");
+                window.location.reload();
+            } catch (error) {
+                if(setupError) setupError.textContent = error.message;
+            }
+        });
+    }
+});

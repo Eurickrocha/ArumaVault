@@ -1,0 +1,12 @@
+# Arquivos de backup do Arumã Vault
+# Estes arquivos contêm dados criptografados do usuário e não devem ser versionados
+# em um repositório público.
+*.json
+
+# Arquivos de sistema operacional
+.DS_Store
+Thumbs.db
+
+# Arquivos de configuração de editores de código
+.vscode/
+.idea/
