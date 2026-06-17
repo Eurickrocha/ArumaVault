@@ -457,7 +457,6 @@ const SECTION_DEFS = [
       selectField("estadoMateria", "Estado da matéria", COMMON_SELECT_OPTIONS.estadoMateria),
       numberField("massaMateriaPrima", "Massa da matéria (g)", { step: "any" }),
       textField("fornecedorOrigem", "Fornecedor / origem", { placeholder: "[[Fornecedor]] ou texto" }),
-      numberField("massaMateriaPrima", "Massa da matéria (g)", { step: "any" }),
       selectField("metodo", "Método", COMMON_SELECT_OPTIONS.metodoExtracao),
       textField("solvente", "Solvente", { placeholder: "Ex: Álcool de cereais, óleo de coco" }),
       textField("grauAlcoolico", "Grau alcoólico (%)"),
