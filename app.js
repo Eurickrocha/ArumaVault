@@ -1,4 +1,4 @@
-﻿﻿﻿﻿﻿﻿const BRAND_STYLE_PRESETS = {
+const BRAND_STYLE_PRESETS = {
   botanico: {
     label: "Botânico",
     description: "Natural, acolhedor e artesanal.",
@@ -1702,6 +1702,8 @@ function renderCalendarView(container, date = new Date()) {
 function getCalendarEvents(year, month) {
   const events = {};
   const tinctures = vault.data.tinturas || [];
+  const estoque = vault.data.estoque || [];
+  const ensaios = vault.data.ensaios || [];
 
   const addEvent = (dateStr, event) => {
     if (!dateStr) return;
@@ -1736,6 +1738,26 @@ function getCalendarEvents(year, month) {
       title: tincture.title,
       label: 'Data de filtragem',
       type: 'end'
+    });
+  });
+
+  estoque.forEach(item => {
+    addEvent(item.validade, {
+      id: item.id,
+      section: 'estoque',
+      title: item.title,
+      label: 'Validade do estoque',
+      type: 'end'
+    });
+  });
+
+  ensaios.forEach(ensaio => {
+    addEvent(ensaio.data, {
+      id: ensaio.id,
+      section: 'ensaios',
+      title: ensaio.title,
+      label: 'Data do ensaio',
+      type: 'start'
     });
   });
 
@@ -1786,7 +1808,7 @@ function renderLaboratoryMode(container) {
           <select id="lab-formula-select">
             ${formulas.length === 0 ? '<option value="">Nenhuma fórmula estruturada</option>' : formulas.map(record => `
               <option value="${sanitizeHTML(record.section)}:${sanitizeHTML(record.id)}">
-                ${sanitizeHTML(record.codigo ? `${record.codigo} Â· ${record.title}` : record.title)} (${sanitizeHTML(record.sectionLabel)})
+                ${sanitizeHTML(record.codigo ? `${record.codigo} · ${record.title}` : record.title)} (${sanitizeHTML(record.sectionLabel)})
               </option>
             `).join('')}
           </select>
@@ -1882,8 +1904,8 @@ function renderSelectedLabFormula() {
           return `
             <tr>
               <td>${renderFormulaMaterialCell(item.material)}</td>
-              <td>${sanitizeHTML(item.diluicao || "â€”")}</td>
-              <td>${sanitizeHTML(qty || item.effectiveParts || "â€”")}</td>
+              <td>${sanitizeHTML(item.diluicao || "—")}</td>
+              <td>${sanitizeHTML(qty || item.effectiveParts || "—")}</td>
               <td>${(item.effectivePercent || 0).toFixed(2)}%</td>
               <td>${batchAmount.toFixed(2)} mg</td>
             </tr>
@@ -1963,7 +1985,7 @@ function renderTastingMode(container) {
             <option value="">Sem amostra vinculada</option>
             ${samples.map(sample => `
               <option value="${sanitizeHTML(sample.section)}:${sanitizeHTML(sample.id)}">
-                ${sanitizeHTML(sample.codigo ? `${sample.codigo} Â· ${sample.title}` : sample.title)} (${sanitizeHTML(sample.sectionLabel)})
+                ${sanitizeHTML(sample.codigo ? `${sample.codigo} · ${sample.title}` : sample.title)} (${sanitizeHTML(sample.sectionLabel)})
               </option>
             `).join('')}
           </select>
@@ -2150,7 +2172,7 @@ async function openMissingLinkCreator(title) {
 
   const selectedSection = await showSelectSectionDialog({
     title: 'Criar Nova Nota',
-    message: 'Em qual seÃÂ§ÃÂ£o vocÃÂª gostaria de criar a nota',
+    message: 'Em qual seção você gostaria de criar a nota',
     noteTitle: title
   });
 
@@ -2426,7 +2448,7 @@ function renderAccordComparatorShell(records) {
   const options = records
     .slice()
     .sort((a, b) => String(a.codigo || a.title || "").localeCompare(String(b.codigo || b.title || ""), "pt-BR"))
-    .map(record => `<option value="${sanitizeHTML(record.id)}">${sanitizeHTML(record.codigo ? `${record.codigo} Â· ${record.title}` : record.title)}</option>`)
+    .map(record => `<option value="${sanitizeHTML(record.id)}">${sanitizeHTML(record.codigo ? `${record.codigo} · ${record.title}` : record.title)}</option>`)
     .join('');
 
   return `
@@ -2543,8 +2565,8 @@ function renderAccordComparison() {
           return `
             <tr>
               <td>${renderFormulaMaterialCell(materialValue)}</td>
-              <td>${a ? `${a.quantidade} Â· ${percentA.toFixed(2)}%` : "â€”"}</td>
-              <td>${b ? `${b.quantidade} Â· ${percentB.toFixed(2)}%` : "â€”"}</td>
+              <td>${a ? `${a.quantidade} · ${percentA.toFixed(2)}%` : "—"}</td>
+              <td>${b ? `${b.quantidade} · ${percentB.toFixed(2)}%` : "—"}</td>
               <td class="${diff === 0 ? '' : diff > 0 ? 'diff-up' : 'diff-down'}">${diff > 0 ? '+' : ''}${diff.toFixed(2)}%</td>
             </tr>
           `;
@@ -2804,24 +2826,24 @@ function renderRecordTable(section, records, container, options = {}) {
     if (key === 'formula') {
       return sectionSupportsFormula(section)
         ? sanitizeHTML(getRecipeFormulaSummary(value))
-        : 'â€”';
+        : '—';
     }
 
     if (key.endsWith('At') || key.toLowerCase().includes('data')) {
       const date = value ? new Date(value) : null;
-      return date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString('pt-BR') : 'â€”';
+      return date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString('pt-BR') : '—';
     }
 
     if (typeof value === 'boolean') return value ? 'Sim' : 'Não';
-    if (typeof value === 'string') return value ? renderLinksInHTML(value) : 'â€”';
+    if (typeof value === 'string') return value ? renderLinksInHTML(value) : '—';
 
     if (Array.isArray(value)) {
       return value.length
         ? renderLinksInHTML(value.map(item => typeof item === "string" ? item : Object.values(item).join(" ")).join(", "))
-        : 'â€”';
+        : '—';
     }
 
-    return sanitizeHTML(value || 'â€”');
+    return sanitizeHTML(value || '—');
   };
 
   container.className = '';
@@ -2961,6 +2983,37 @@ function getGraphAnalysis() {
   };
 }
 
+function getRecentActivity(limit = 5) {
+  return getAllVaultRecords()
+    .filter(record => record.modifiedAt)
+    .sort((a, b) => {
+      const dateA = new Date(a.modifiedAt);
+      const dateB = new Date(b.modifiedAt);
+      return dateB - dateA;
+    })
+    .slice(0, limit);
+}
+
+function getVaultHealth() {
+  const size = formatBytes(getVaultStorageSize());
+
+  const allRecords = getAllVaultRecords();
+  const latestRecord = allRecords
+    .filter(r => r.modifiedAt)
+    .sort((a, b) => new Date(b.modifiedAt) - new Date(a.modifiedAt))[0];
+
+  const lastUpdate = latestRecord
+    ? new Date(latestRecord.modifiedAt).toLocaleDateString('pt-BR')
+    : "—";
+
+  const stored = readStoredJSON(STORAGE_KEY, {});
+  const lastExport = stored.exportedAt
+    ? new Date(stored.exportedAt).toLocaleDateString('pt-BR')
+    : "—";
+
+  return { size, lastUpdate, lastExport };
+}
+
 // ============================================================================
 // FORMULA EDITOR HELPERS
 // ============================================================================
@@ -3039,7 +3092,7 @@ function getFormulaMaterialDetail(record) {
       record.solvente ? `Solvente: ${record.solvente}` : "",
       record.grauAlcoolico ? `Álcool: ${record.grauAlcoolico}%` : "",
       record.proporcao ? `Proporção: ${record.proporcao}` : ""
-    ].filter(Boolean).join(" Â· ");
+    ].filter(Boolean).join(" · ");
   }
 
   if (record.section === "materias") {
@@ -3047,7 +3100,7 @@ function getFormulaMaterialDetail(record) {
       ...common,
       record.familiaPrincipal || "",
       record.volatilidade || ""
-    ].filter(Boolean).join(" Â· ");
+    ].filter(Boolean).join(" · ");
   }
 
   if (record.section === "quimicos") {
@@ -3056,7 +3109,7 @@ function getFormulaMaterialDetail(record) {
       record.diluicaoPadrao ? `Diluição: ${record.diluicaoPadrao}` : "",
       record.origem || "",
       record.cas ? `CAS: ${record.cas}` : ""
-    ].filter(Boolean).join(" Â· ");
+    ].filter(Boolean).join(" · ");
   }
 
   if (record.section === "acordes" || record.section === "assinaturas") {
@@ -3064,7 +3117,7 @@ function getFormulaMaterialDetail(record) {
       ...common,
       record.status || "",
       record.intencao || ""
-    ].filter(Boolean).join(" Â· ");
+    ].filter(Boolean).join(" · ");
   }
 
   if (record.section === "perfumes") {
@@ -3073,7 +3126,7 @@ function getFormulaMaterialDetail(record) {
       record.colecao || "",
       record.status || "",
       record.concentracao || ""
-    ].filter(Boolean).join(" Â· ");
+    ].filter(Boolean).join(" · ");
   }
 
   if (record.section === "produtos") {
@@ -3082,7 +3135,7 @@ function getFormulaMaterialDetail(record) {
       record.tipo || "",
       record.linha || "",
       record.preco ? `Preço: ${record.preco}` : ""
-    ].filter(Boolean).join(" Â· ");
+    ].filter(Boolean).join(" · ");
   }
 
   if (record.section === "embalagens") {
@@ -3091,10 +3144,10 @@ function getFormulaMaterialDetail(record) {
       record.categoria || "",
       record.material || "",
       record.capacidade || ""
-    ].filter(Boolean).join(" Â· ");
+    ].filter(Boolean).join(" · ");
   }
 
-  return common.filter(Boolean).join(" Â· ");
+  return common.filter(Boolean).join(" · ");
 }
 
 function getFormulaMaterialDefaultDilution(record) {
@@ -3105,7 +3158,7 @@ function getFormulaMaterialDefaultDilution(record) {
       record.solvente || "",
       record.grauAlcoolico ? `${record.grauAlcoolico}%` : "",
       record.proporcao || ""
-    ].filter(Boolean).join(" Â· ");
+    ].filter(Boolean).join(" · ");
   }
 
   if (record.section === "quimicos") {
@@ -4079,7 +4132,7 @@ function openEditor(section = vault.currentSection, recordId = null, prefill = {
           <div class="font-upload-main">
             <div>
               <strong id="label-${fieldId}">${sanitizeHTML(fontName || "Nenhuma fonte enviada")}</strong>
-              <span>woff, woff2, ttf ou otf Â· atÃÂ© ${formatBytes(MAX_BRAND_FONT_SIZE_BYTES)}</span>
+              <span>woff, woff2, ttf ou otf · até ${formatBytes(MAX_BRAND_FONT_SIZE_BYTES)}</span>
             </div>
             <div class="image-upload-actions">
               <label for="input-${fieldId}" class="secondary-button">Escolher Fonte</label>
@@ -4114,7 +4167,7 @@ function openEditor(section = vault.currentSection, recordId = null, prefill = {
           if (presetSelect) presetSelect.value = "Fonte enviada";
           handleEditorInput();
         } catch (err) {
-          showMessage(err.message || "NÃÂ£o foi possÃÂ­vel carregar a fonte.", "error");
+          showMessage(err.message || "Não foi possível carregar a fonte.", "error");
           fileInput.value = "";
         }
       });
@@ -4506,6 +4559,7 @@ async function saveRecordFromForm(form) {
     dataToSave.formula = formulaRows;
   }
   let record;
+  let previousTinturaSnapshot = null;
 
   if (recordId) {
     const records = vault.data[section] || [];
@@ -4513,30 +4567,15 @@ async function saveRecordFromForm(form) {
 
     if (!record) return null;
 
+    if (section === 'tinturas') {
+      previousTinturaSnapshot = { ...record };
+    }
+
     if (Object.prototype.hasOwnProperty.call(record, 'familias')) {
       delete record.familias;
     }
 
     Object.assign(record, dataToSave);
-
-  // Calculate and save cost for tinturas
-  if (section === 'tinturas') {
-    const previousTintura = recordId 
-      ? (vault.data[section] || []).find(r => r.id === recordId)
-      : null;
-    
-    const costs = calculateTinctureCost(record);
-    record.custoMateriaPrima = costs.custoMateriaPrima;
-    record.custoSolvente = costs.custoSolvente;
-    record.custoTotal = costs.custoTotal;
-
-    // Update stock automatically
-    const stockUpdates = updateStockForTinctura(record, previousTintura);
-    
-    if (stockUpdates.length > 0) {
-      console.log('Stock updated for tinctura:', stockUpdates);
-    }
-  }
 
   } else {
     record = {
@@ -4545,39 +4584,19 @@ async function saveRecordFromForm(form) {
       createdAt: new Date().toISOString()
     };
 
-    // Calculate and save cost for tinturas
-    if (section === 'tinturas') {
-      const costs = calculateTinctureCost(record);
-      record.custoMateriaPrima = costs.custoMateriaPrima;
-      record.custoSolvente = costs.custoSolvente;
-      record.custoTotal = costs.custoTotal;
-
-      // Update stock automatically
-      const stockUpdates = updateStockForTinctura(record, null);
-      if (stockUpdates.length > 0) {
-        console.log('Stock updated for new tinctura:', stockUpdates);
-      }
-    }
     if (!vault.data[section]) vault.data[section] = [];
     vault.data[section].push(record);
   }
 
   record.modifiedAt = new Date().toISOString();
 
-  // Calculate and save cost for tinturas
   if (section === 'tinturas') {
-    const previousTintura = recordId 
-      ? (vault.data[section] || []).find(r => r.id === recordId)
-      : null;
-    
     const costs = calculateTinctureCost(record);
     record.custoMateriaPrima = costs.custoMateriaPrima;
     record.custoSolvente = costs.custoSolvente;
     record.custoTotal = costs.custoTotal;
 
-    // Update stock automatically
-    const stockUpdates = updateStockForTinctura(record, previousTintura);
-    
+    const stockUpdates = updateStockForTinctura(record, previousTinturaSnapshot);
     if (stockUpdates.length > 0) {
       console.log('Stock updated for tinctura:', stockUpdates);
     }
@@ -5402,7 +5421,7 @@ function renderBrandTraits(settings) {
   return traits.map(([label, value]) => `
     <div class="brand-trait">
       <span>${sanitizeHTML(label)}</span>
-      <strong>${sanitizeHTML(value || "â€”")}</strong>
+      <strong>${sanitizeHTML(value || "—")}</strong>
     </div>
   `).join("");
 }
@@ -5573,8 +5592,8 @@ function renderBrandView(container) {
         <div class="brand-system-panel">
           <h3>Tipografia</h3>
           <div class="brand-type-specimen">
-            <span style="font-family:${sanitizeHTML(resolveBrandFontStack(settings, "fontUiPreset", "ui"))}">Interface Â· ${sanitizeHTML(settings.fontUiPreset)}</span>
-            <strong style="font-family:${sanitizeHTML(resolveBrandFontStack(settings, "fontDisplayPreset", "display"))}">Títulos Â· ${sanitizeHTML(settings.fontDisplayPreset)}</strong>
+            <span style="font-family:${sanitizeHTML(resolveBrandFontStack(settings, "fontUiPreset", "ui"))}">Interface · ${sanitizeHTML(settings.fontUiPreset)}</span>
+            <strong style="font-family:${sanitizeHTML(resolveBrandFontStack(settings, "fontDisplayPreset", "display"))}">Títulos · ${sanitizeHTML(settings.fontDisplayPreset)}</strong>
           </div>
         </div>
 
@@ -6222,10 +6241,10 @@ function renderGraphNodePanel(nodeId) {
     panel.innerHTML = `
       <section class="graph-panel-section">
         <h3>${sanitizeHTML(node.missingTitle)}</h3>
-        <p>Esta nota ainda nÃÂ£o existe no cofre. Ela aparece nas ligaÃÂ§ÃÂµes quebradas da visÃÂ£o atual.</p>
+        <p>Esta nota ainda não existe no cofre. Ela aparece nas ligações quebradas da visão atual.</p>
       </section>
       <section class="graph-panel-section">
-        <h4>AÃÂ§ÃÂµes</h4>
+        <h4>Ações</h4>
         <div class="graph-panel-actions">
           <button class="primary-button" type="button" data-graph-create-title="${sanitizeHTML(node.missingTitle)}">Criar ficha</button>
         </div>
@@ -6258,15 +6277,15 @@ function renderGraphNodePanel(nodeId) {
     <section class="graph-panel-section">
       <h4>Resumo</h4>
       <div class="graph-stat-grid">
-        <div><span>ConexÃÂµes</span><strong>${sanitizeHTML(record.connections)}</strong></div>
+        <div><span>Conexões</span><strong>${sanitizeHTML(record.connections)}</strong></div>
         <div><span>Backlinks</span><strong>${sanitizeHTML(incoming.length)}</strong></div>
-        <div><span>SaÃÂ­das</span><strong>${sanitizeHTML(outgoing.length)}</strong></div>
-        <div><span>MenÃÂ§ÃÂµes</span><strong>${sanitizeHTML(record.mentions.length + record.mentionedBy.length)}</strong></div>
+        <div><span>Saídas</span><strong>${sanitizeHTML(outgoing.length)}</strong></div>
+        <div><span>Menções</span><strong>${sanitizeHTML(record.mentions.length + record.mentionedBy.length)}</strong></div>
       </div>
     </section>
 
     <section class="graph-panel-section">
-      <h4>AÃÂ§ÃÂµes</h4>
+      <h4>Ações</h4>
       <div class="graph-panel-actions">
         <button class="primary-button" type="button" data-open-record-section="${sanitizeHTML(record.section)}" data-open-record-id="${sanitizeHTML(record.id)}">Abrir ficha</button>
         <button class="secondary-button" type="button" data-graph-focus-node="${sanitizeHTML(nodeId)}">Focar no grafo</button>
@@ -6322,19 +6341,19 @@ function renderGraphEdgePanel(edgeId) {
   const fromNode = graphData.nodes?.get(edge.from);
   const toNode = graphData.nodes?.get(edge.to);
   const typeLabel = edge.type === 'mention'
-    ? 'MenÃÂ§ÃÂ£o textual'
+    ? 'Menção textual'
     : edge.type === 'broken'
-      ? 'LigaÃÂ§ÃÂ£o quebrada'
+      ? 'Ligação quebrada'
       : edge.relationGroup === 'solvent'
-        ? 'LigaÃÂ§ÃÂ£o de solvente'
+        ? 'Ligação de solvente'
         : edge.relationGroup === 'formula'
-          ? 'LigaÃÂ§ÃÂ£o de fÃÂ³rmula'
-          : 'LigaÃÂ§ÃÂ£o';
+          ? 'Ligação de fórmula'
+          : 'Ligação';
 
   panel.innerHTML = `
     <section class="graph-panel-section">
       <h3>${sanitizeHTML(typeLabel)}</h3>
-      <p>${sanitizeHTML(edge.title || 'ConexÃÂ£o sem descriÃÂ§ÃÂ£o adicional.')}</p>
+      <p>${sanitizeHTML(edge.title || 'Conexão sem descrição adicional.')}</p>
     </section>
 
     <section class="graph-panel-section">
@@ -6423,7 +6442,7 @@ function exportGraphAsImage() {
 
   const canvas = container.querySelector('canvas');
   if (!canvas) {
-    showMessage('NÃÂ£o foi possÃÂ­vel exportar a imagem do grafo.', 'error');
+    showMessage('Não foi possível exportar a imagem do grafo.', 'error');
     return;
   }
 
@@ -7636,11 +7655,19 @@ function sortRecords(records, sortBy) {
     if (key === 'favorito') {
       valA = a.favorito === true ? 1 : 0;
       valB = b.favorito === true ? 1 : 0;
-      return (valB - valA) * dir; // Favorites first is always desc
+      return (valB - valA) * dir;
     }
 
-    if (typeof valA === 'string') {
+    if (valA == null && valB == null) return 0;
+    if (valA == null) return 1 * dir;
+    if (valB == null) return -1 * dir;
+
+    if (typeof valA === 'string' && typeof valB === 'string') {
       return valA.localeCompare(valB, 'pt-BR') * dir;
+    }
+
+    if (typeof valA === 'string' || typeof valB === 'string') {
+      return String(valA).localeCompare(String(valB), 'pt-BR') * dir;
     }
 
     if (valA instanceof Date && valB instanceof Date) {
@@ -7710,7 +7737,7 @@ function getLinkSuggestionItems(query, { materialOnly = false, stockReference = 
         detail: materialOnly || stockReference ? getFormulaMaterialDetail(record) : [
           record.codigo || record.codigoTeste || "",
           getSectionDef(record.section)?.singular || record.section
-        ].filter(Boolean).join(" Â· ")
+        ].filter(Boolean).join(" · ")
       };
     })
     .filter(Boolean)
@@ -7747,24 +7774,59 @@ function updateLinkSuggestions(inputElement, datalist) {
 }
 
 window.compareWithPreviousVersion = function(section, recordId) {
-    const record = vault.data[section].find(r => r.id === recordId);
+    const records = vault.data[section] || [];
+    const record = records.find(r => r.id === recordId);
     if (!record || !record.history || record.history.length === 0) {
         showMessage("Não há versões anteriores para comparar.");
         return;
     }
     const prev = record.history[0];
-    let diff = "DIFERENÇAS:\n";
-    let hasDiff = false;
+    const sectionDef = getSectionDef(section);
+    const fieldMap = {};
+    if (sectionDef && sectionDef.fields) {
+        sectionDef.fields.forEach(f => { fieldMap[f.key] = f.label || f.key; });
+    }
+
+    const diffs = [];
     for (const key of Object.keys(record)) {
-        if (key === 'history' || key === 'modifiedAt') continue;
-        if (JSON.stringify(record[key]) !== JSON.stringify(prev[key])) {
-            diff += `
-[${key}]
-Atual: ${JSON.stringify(record[key])}\nAnterior: ${JSON.stringify(prev[key])}
-`;
-            hasDiff = true;
+        if (key === 'history' || key === 'modifiedAt' || key === 'id' || key === 'createdAt') continue;
+        const currentVal = JSON.stringify(record[key]);
+        const prevVal = JSON.stringify(prev[key]);
+        if (currentVal !== prevVal) {
+            diffs.push({
+                field: fieldMap[key] || key,
+                current: record[key],
+                previous: prev[key]
+            });
         }
     }
-    if (!hasDiff) diff += "Nenhuma mudança relevante.";
-    alert(diff);
+
+    const dialog = document.getElementById('confirm-dialog');
+    if (!dialog) return;
+
+    const title = diffs.length > 0
+        ? `Comparação: ${diffs.length} campo(s) alterado(s)`
+        : 'Comparação com versão anterior';
+
+    const message = diffs.length > 0
+        ? diffs.map(d => {
+            const cur = typeof d.current === 'object' ? JSON.stringify(d.current, null, 1) : String(d.current ?? '—');
+            const prv = typeof d.previous === 'object' ? JSON.stringify(d.previous, null, 1) : String(d.previous ?? '—');
+            return `[${d.field}]\nAtual: ${cur}\nAnterior: ${prv}`;
+          }).join('\n\n')
+        : 'Nenhuma mudança relevante entre a versão atual e a anterior.';
+
+    dialog.querySelector('#confirm-title').textContent = title;
+    dialog.querySelector('#confirm-message').textContent = message;
+    dialog.querySelector('#confirm-message').style.whiteSpace = 'pre-wrap';
+    dialog.querySelector('#confirm-ok').textContent = 'Fechar';
+    dialog.querySelector('#confirm-cancel').classList.add('hidden');
+    dialog.showModal();
+
+    const handleClose = () => {
+        dialog.removeEventListener('close', handleClose);
+        dialog.querySelector('#confirm-cancel').classList.remove('hidden');
+        dialog.querySelector('#confirm-message').style.whiteSpace = '';
+    };
+    dialog.addEventListener('close', handleClose);
 };
