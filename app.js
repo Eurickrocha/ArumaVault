@@ -1,4 +1,4 @@
-﻿﻿﻿﻿﻿﻿const BRAND_STYLE_PRESETS = {
+const BRAND_STYLE_PRESETS = {
   botanico: {
     label: "Botânico",
     description: "Natural, acolhedor e artesanal.",
@@ -175,9 +175,11 @@ const BRAND_FONT_STACKS = {
 // ESTADO GLOBAL
 // ============================================================================
 let debouncedAutoSave = null;
+let debouncedViewSettingsSave = null;
 let labTimerInterval = null;
 let labTimerElapsedMs = 0;
 let labTimerStartedAt = null;
+let _connectionIndexCache = null;
 let vault = {
   data: {},
   brandSettings: {},
@@ -1006,7 +1008,12 @@ function renderLinksInHTML(text) {
   }).join('');
 }
 
+function invalidateConnectionIndex() {
+  _connectionIndexCache = null;
+}
+
 function buildConnectionIndex() {
+  if (_connectionIndexCache) return _connectionIndexCache;
   const records = getAllVaultRecords();
   const recordMap = new Map();
   const incoming = new Map();
@@ -1153,7 +1160,7 @@ function buildConnectionIndex() {
   const totalRecords = enrichedRecords.length;
   const density = totalRecords > 1 ? edges.length / (totalRecords * (totalRecords - 1)) : 0;
 
-  return {
+  const result = {
     records: enrichedRecords,
     recordMap,
     incoming,
@@ -1178,6 +1185,9 @@ function buildConnectionIndex() {
       return enrichedRecords.find(record => record.key === key) || null;
     }
   };
+
+  _connectionIndexCache = result;
+  return result;
 }
 
 function getRecordConnectionDetails(section, recordId) {
@@ -1421,7 +1431,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const target = e.target;
     const isTyping = target && ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName);
 
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "n" && !vault.isLocked) {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "n" && !vault.isLocked && !isTyping) {
       e.preventDefault();
       openEditor();
     }
@@ -1786,7 +1796,7 @@ function renderLaboratoryMode(container) {
           <select id="lab-formula-select">
             ${formulas.length === 0 ? '<option value="">Nenhuma fórmula estruturada</option>' : formulas.map(record => `
               <option value="${sanitizeHTML(record.section)}:${sanitizeHTML(record.id)}">
-                ${sanitizeHTML(record.codigo ? `${record.codigo} Â· ${record.title}` : record.title)} (${sanitizeHTML(record.sectionLabel)})
+                ${sanitizeHTML(record.codigo ? `${record.codigo} · ${record.title}` : record.title)} (${sanitizeHTML(record.sectionLabel)})
               </option>
             `).join('')}
           </select>
@@ -1882,8 +1892,8 @@ function renderSelectedLabFormula() {
           return `
             <tr>
               <td>${renderFormulaMaterialCell(item.material)}</td>
-              <td>${sanitizeHTML(item.diluicao || "â€”")}</td>
-              <td>${sanitizeHTML(qty || item.effectiveParts || "â€”")}</td>
+              <td>${sanitizeHTML(item.diluicao || "—")}</td>
+              <td>${sanitizeHTML(qty || item.effectiveParts || "—")}</td>
               <td>${(item.effectivePercent || 0).toFixed(2)}%</td>
               <td>${batchAmount.toFixed(2)} mg</td>
             </tr>
@@ -1963,7 +1973,7 @@ function renderTastingMode(container) {
             <option value="">Sem amostra vinculada</option>
             ${samples.map(sample => `
               <option value="${sanitizeHTML(sample.section)}:${sanitizeHTML(sample.id)}">
-                ${sanitizeHTML(sample.codigo ? `${sample.codigo} Â· ${sample.title}` : sample.title)} (${sanitizeHTML(sample.sectionLabel)})
+                ${sanitizeHTML(sample.codigo ? `${sample.codigo} · ${sample.title}` : sample.title)} (${sanitizeHTML(sample.sectionLabel)})
               </option>
             `).join('')}
           </select>
@@ -2150,7 +2160,7 @@ async function openMissingLinkCreator(title) {
 
   const selectedSection = await showSelectSectionDialog({
     title: 'Criar Nova Nota',
-    message: 'Em qual seÃÂ§ÃÂ£o vocÃÂª gostaria de criar a nota',
+    message: 'Em qual seção você gostaria de criar a nota',
     noteTitle: title
   });
 
@@ -2426,7 +2436,7 @@ function renderAccordComparatorShell(records) {
   const options = records
     .slice()
     .sort((a, b) => String(a.codigo || a.title || "").localeCompare(String(b.codigo || b.title || ""), "pt-BR"))
-    .map(record => `<option value="${sanitizeHTML(record.id)}">${sanitizeHTML(record.codigo ? `${record.codigo} Â· ${record.title}` : record.title)}</option>`)
+    .map(record => `<option value="${sanitizeHTML(record.id)}">${sanitizeHTML(record.codigo ? `${record.codigo} · ${record.title}` : record.title)}</option>`)
     .join('');
 
   return `
@@ -2543,8 +2553,8 @@ function renderAccordComparison() {
           return `
             <tr>
               <td>${renderFormulaMaterialCell(materialValue)}</td>
-              <td>${a ? `${a.quantidade} Â· ${percentA.toFixed(2)}%` : "â€”"}</td>
-              <td>${b ? `${b.quantidade} Â· ${percentB.toFixed(2)}%` : "â€”"}</td>
+              <td>${a ? `${a.quantidade} · ${percentA.toFixed(2)}%` : "—"}</td>
+              <td>${b ? `${b.quantidade} · ${percentB.toFixed(2)}%` : "—"}</td>
               <td class="${diff === 0 ? '' : diff > 0 ? 'diff-up' : 'diff-down'}">${diff > 0 ? '+' : ''}${diff.toFixed(2)}%</td>
             </tr>
           `;
@@ -2632,7 +2642,8 @@ function applyViewControls(section) {
     });
   }
 
-  saveVault();
+  clearTimeout(debouncedViewSettingsSave);
+  debouncedViewSettingsSave = setTimeout(() => saveVault(), 800);
 }
 
 function renderRecordGrid(section, records, container, connectionIndex = buildConnectionIndex(), options = {}) {
@@ -2804,24 +2815,24 @@ function renderRecordTable(section, records, container, options = {}) {
     if (key === 'formula') {
       return sectionSupportsFormula(section)
         ? sanitizeHTML(getRecipeFormulaSummary(value))
-        : 'â€”';
+        : '—';
     }
 
     if (key.endsWith('At') || key.toLowerCase().includes('data')) {
       const date = value ? new Date(value) : null;
-      return date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString('pt-BR') : 'â€”';
+      return date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString('pt-BR') : '—';
     }
 
     if (typeof value === 'boolean') return value ? 'Sim' : 'Não';
-    if (typeof value === 'string') return value ? renderLinksInHTML(value) : 'â€”';
+    if (typeof value === 'string') return value ? renderLinksInHTML(value) : '—';
 
     if (Array.isArray(value)) {
       return value.length
         ? renderLinksInHTML(value.map(item => typeof item === "string" ? item : Object.values(item).join(" ")).join(", "))
-        : 'â€”';
+        : '—';
     }
 
-    return sanitizeHTML(value || 'â€”');
+    return sanitizeHTML(value || '—');
   };
 
   container.className = '';
@@ -3039,7 +3050,7 @@ function getFormulaMaterialDetail(record) {
       record.solvente ? `Solvente: ${record.solvente}` : "",
       record.grauAlcoolico ? `Álcool: ${record.grauAlcoolico}%` : "",
       record.proporcao ? `Proporção: ${record.proporcao}` : ""
-    ].filter(Boolean).join(" Â· ");
+    ].filter(Boolean).join(" · ");
   }
 
   if (record.section === "materias") {
@@ -3047,7 +3058,7 @@ function getFormulaMaterialDetail(record) {
       ...common,
       record.familiaPrincipal || "",
       record.volatilidade || ""
-    ].filter(Boolean).join(" Â· ");
+    ].filter(Boolean).join(" · ");
   }
 
   if (record.section === "quimicos") {
@@ -3056,7 +3067,7 @@ function getFormulaMaterialDetail(record) {
       record.diluicaoPadrao ? `Diluição: ${record.diluicaoPadrao}` : "",
       record.origem || "",
       record.cas ? `CAS: ${record.cas}` : ""
-    ].filter(Boolean).join(" Â· ");
+    ].filter(Boolean).join(" · ");
   }
 
   if (record.section === "acordes" || record.section === "assinaturas") {
@@ -3064,7 +3075,7 @@ function getFormulaMaterialDetail(record) {
       ...common,
       record.status || "",
       record.intencao || ""
-    ].filter(Boolean).join(" Â· ");
+    ].filter(Boolean).join(" · ");
   }
 
   if (record.section === "perfumes") {
@@ -3073,7 +3084,7 @@ function getFormulaMaterialDetail(record) {
       record.colecao || "",
       record.status || "",
       record.concentracao || ""
-    ].filter(Boolean).join(" Â· ");
+    ].filter(Boolean).join(" · ");
   }
 
   if (record.section === "produtos") {
@@ -3082,7 +3093,7 @@ function getFormulaMaterialDetail(record) {
       record.tipo || "",
       record.linha || "",
       record.preco ? `Preço: ${record.preco}` : ""
-    ].filter(Boolean).join(" Â· ");
+    ].filter(Boolean).join(" · ");
   }
 
   if (record.section === "embalagens") {
@@ -3091,10 +3102,10 @@ function getFormulaMaterialDetail(record) {
       record.categoria || "",
       record.material || "",
       record.capacidade || ""
-    ].filter(Boolean).join(" Â· ");
+    ].filter(Boolean).join(" · ");
   }
 
-  return common.filter(Boolean).join(" Â· ");
+  return common.filter(Boolean).join(" · ");
 }
 
 function getFormulaMaterialDefaultDilution(record) {
@@ -3105,7 +3116,7 @@ function getFormulaMaterialDefaultDilution(record) {
       record.solvente || "",
       record.grauAlcoolico ? `${record.grauAlcoolico}%` : "",
       record.proporcao || ""
-    ].filter(Boolean).join(" Â· ");
+    ].filter(Boolean).join(" · ");
   }
 
   if (record.section === "quimicos") {
@@ -3654,137 +3665,73 @@ function calculateTinctureCost(tintura) {
 }
 
 function updateStockForTinctura(tintura, previousTintura = null) {
-  if (!tintura) return;
+  if (!tintura) return [];
 
   const estoque = vault.data.estoque || [];
   const updates = [];
 
-  // Helper function to update stock item
-  const updateStockItem = (materialName, quantidadeUsada, unidade) => {
-    if (!materialName || !quantidadeUsada || quantidadeUsada <= 0) return;
-
+  const findStockItem = (materialName) => {
+    if (!materialName) return null;
     const parts = getFormulaMaterialParts(materialName);
     const possibleNames = [
       parts.label,
       parts.target,
       String(materialName || "").replace(/^\[\[|\]\]$/g, "").trim()
     ].filter(Boolean);
-
-    const stockItem = estoque.find(item =>
+    return estoque.find(item =>
       possibleNames.some(name => normalizeTitle(item.title) === normalizeTitle(name))
-    );
-
-    if (stockItem) {
-      const quantidadeAtual = parseFloat(stockItem.quantidadeAtual) || 0;
-      const quantidadeMinima = parseFloat(stockItem.quantidadeMinima) || 0;
-      
-      // Convert quantity to same unit as stock
-      let quantidadeUsadaNormalizada = quantidadeUsada;
-      if (stockItem.unidade === 'g' && unidade === 'mg') {
-        quantidadeUsadaNormalizada = quantidadeUsada / 1000;
-      } else if (stockItem.unidade === 'mg' && unidade === 'g') {
-        quantidadeUsadaNormalizada = quantidadeUsada * 1000;
-      } else if (stockItem.unidade === 'ml' && unidade === 'L') {
-        quantidadeUsadaNormalizada = quantidadeUsada * 1000;
-      } else if (stockItem.unidade === 'L' && unidade === 'ml') {
-        quantidadeUsadaNormalizada = quantidadeUsada / 1000;
-      }
-
-      const novaQuantidade = Math.max(0, quantidadeAtual - quantidadeUsadaNormalizada);
-      stockItem.quantidadeAtual = novaQuantidade;
-      
-      // Update status based on new quantity
-      if (novaQuantidade <= 0) {
-        stockItem.status = 'Acabando';
-      } else if (novaQuantidade <= quantidadeMinima) {
-        stockItem.status = 'Em uso';
-      } else {
-        stockItem.status = 'OK';
-      }
-
-      stockItem.modifiedAt = new Date().toISOString();
-      updates.push({
-        title: stockItem.title,
-        quantidadeAnterior: quantidadeAtual,
-        quantidadeNova: novaQuantidade,
-        unidade: stockItem.unidade
-      });
-    }
+    ) || null;
   };
 
-  // Deduct raw material from stock
-  if (tintura.materiaPrima && tintura.massaMateriaPrima) {
-    updateStockItem(tintura.materiaPrima, parseFloat(tintura.massaMateriaPrima) || 0, 'g');
+  const normalizeUnit = (value, fromUnit, toUnit) => {
+    if (fromUnit === toUnit) return value;
+    if (toUnit === 'g' && fromUnit === 'mg') return value / 1000;
+    if (toUnit === 'mg' && fromUnit === 'g') return value * 1000;
+    if (toUnit === 'ml' && fromUnit === 'L') return value * 1000;
+    if (toUnit === 'L' && fromUnit === 'ml') return value / 1000;
+    return value;
+  };
+
+  const applyStockDelta = (materialName, delta, sourceUnit) => {
+    if (!materialName || delta === 0) return;
+    const stockItem = findStockItem(materialName);
+    if (!stockItem) return;
+
+    const normalizedDelta = normalizeUnit(delta, sourceUnit, stockItem.unidade || sourceUnit);
+    const quantidadeAtual = parseFloat(stockItem.quantidadeAtual) || 0;
+    const quantidadeMinima = parseFloat(stockItem.quantidadeMinima) || 0;
+    const novaQuantidade = Math.max(0, quantidadeAtual - normalizedDelta);
+
+    stockItem.quantidadeAtual = novaQuantidade;
+    if (novaQuantidade <= 0) {
+      stockItem.status = 'Acabando';
+    } else if (novaQuantidade <= quantidadeMinima) {
+      stockItem.status = 'Em uso';
+    } else {
+      stockItem.status = 'OK';
+    }
+    stockItem.modifiedAt = new Date().toISOString();
+
+    updates.push({
+      title: stockItem.title,
+      quantidadeAnterior: quantidadeAtual,
+      quantidadeNova: novaQuantidade,
+      unidade: stockItem.unidade
+    });
+  };
+
+  const prevMassa = previousTintura ? (parseFloat(previousTintura.massaMateriaPrima) || 0) : 0;
+  const novaMassa = parseFloat(tintura.massaMateriaPrima) || 0;
+  const deltaMassa = novaMassa - prevMassa;
+  if (tintura.materiaPrima && deltaMassa !== 0) {
+    applyStockDelta(tintura.materiaPrima, deltaMassa, 'g');
   }
 
-  // Deduct solvent from stock
-  if (tintura.solvente && tintura.volumeSolvente) {
-    updateStockItem(tintura.solvente, parseFloat(tintura.volumeSolvente) || 0, 'ml');
-  }
-
-  // If this is an update and quantities changed, we might need to restore previous stock
-  // This is a simplified version - a more complex system would track stock movements
-  if (previousTintura) {
-    // Restore previous quantities if they were different
-    if (previousTintura.materiaPrima && previousTintura.massaMateriaPrima) {
-      const massaAnterior = parseFloat(previousTintura.massaMateriaPrima) || 0;
-      const massaNova = parseFloat(tintura.massaMateriaPrima) || 0;
-      if (massaNova > massaAnterior) {
-        // Additional material used - already deducted above
-      } else if (massaNova < massaAnterior) {
-        // Less material used - restore the difference
-        const diferenca = massaAnterior - massaNova;
-        const restoreStockItem = (materialName, quantidade) => {
-          const parts = getFormulaMaterialParts(materialName);
-          const possibleNames = [
-            parts.label,
-            parts.target,
-            String(materialName || "").replace(/^\[\[|\]\]$/g, "").trim()
-          ].filter(Boolean);
-
-          const stockItem = estoque.find(item =>
-            possibleNames.some(name => normalizeTitle(item.title) === normalizeTitle(name))
-          );
-
-          if (stockItem) {
-            const quantidadeAtual = parseFloat(stockItem.quantidadeAtual) || 0;
-            stockItem.quantidadeAtual = quantidadeAtual + quantidade;
-            stockItem.modifiedAt = new Date().toISOString();
-          }
-        };
-        restoreStockItem(previousTintura.materiaPrima, diferenca);
-      }
-    }
-
-    if (previousTintura.solvente && previousTintura.volumeSolvente) {
-      const volumeAnterior = parseFloat(previousTintura.volumeSolvente) || 0;
-      const volumeNovo = parseFloat(tintura.volumeSolvente) || 0;
-      if (volumeNovo > volumeAnterior) {
-        // Additional solvent used - already deducted above
-      } else if (volumeNovo < volumeAnterior) {
-        // Less solvent used - restore the difference
-        const diferenca = volumeAnterior - volumeNovo;
-        const restoreStockItem = (materialName, quantidade) => {
-          const parts = getFormulaMaterialParts(materialName);
-          const possibleNames = [
-            parts.label,
-            parts.target,
-            String(materialName || "").replace(/^\[\[|\]\]$/g, "").trim()
-          ].filter(Boolean);
-
-          const stockItem = estoque.find(item =>
-            possibleNames.some(name => normalizeTitle(item.title) === normalizeTitle(name))
-          );
-
-          if (stockItem) {
-            const quantidadeAtual = parseFloat(stockItem.quantidadeAtual) || 0;
-            stockItem.quantidadeAtual = quantidadeAtual + quantidade;
-            stockItem.modifiedAt = new Date().toISOString();
-          }
-        };
-        restoreStockItem(previousTintura.solvente, diferenca);
-      }
-    }
+  const prevVolume = previousTintura ? (parseFloat(previousTintura.volumeSolvente) || 0) : 0;
+  const novoVolume = parseFloat(tintura.volumeSolvente) || 0;
+  const deltaVolume = novoVolume - prevVolume;
+  if (tintura.solvente && deltaVolume !== 0) {
+    applyStockDelta(tintura.solvente, deltaVolume, 'ml');
   }
 
   return updates;
@@ -4079,7 +4026,7 @@ function openEditor(section = vault.currentSection, recordId = null, prefill = {
           <div class="font-upload-main">
             <div>
               <strong id="label-${fieldId}">${sanitizeHTML(fontName || "Nenhuma fonte enviada")}</strong>
-              <span>woff, woff2, ttf ou otf Â· atÃÂ© ${formatBytes(MAX_BRAND_FONT_SIZE_BYTES)}</span>
+              <span>woff, woff2, ttf ou otf · até ${formatBytes(MAX_BRAND_FONT_SIZE_BYTES)}</span>
             </div>
             <div class="image-upload-actions">
               <label for="input-${fieldId}" class="secondary-button">Escolher Fonte</label>
@@ -4114,7 +4061,7 @@ function openEditor(section = vault.currentSection, recordId = null, prefill = {
           if (presetSelect) presetSelect.value = "Fonte enviada";
           handleEditorInput();
         } catch (err) {
-          showMessage(err.message || "NÃÂ£o foi possÃÂ­vel carregar a fonte.", "error");
+          showMessage(err.message || "Não foi possível carregar a fonte.", "error");
           fileInput.value = "";
         }
       });
@@ -4506,6 +4453,7 @@ async function saveRecordFromForm(form) {
     dataToSave.formula = formulaRows;
   }
   let record;
+  let previousTintura = null;
 
   if (recordId) {
     const records = vault.data[section] || [];
@@ -4517,26 +4465,11 @@ async function saveRecordFromForm(form) {
       delete record.familias;
     }
 
-    Object.assign(record, dataToSave);
-
-  // Calculate and save cost for tinturas
-  if (section === 'tinturas') {
-    const previousTintura = recordId 
-      ? (vault.data[section] || []).find(r => r.id === recordId)
-      : null;
-    
-    const costs = calculateTinctureCost(record);
-    record.custoMateriaPrima = costs.custoMateriaPrima;
-    record.custoSolvente = costs.custoSolvente;
-    record.custoTotal = costs.custoTotal;
-
-    // Update stock automatically
-    const stockUpdates = updateStockForTinctura(record, previousTintura);
-    
-    if (stockUpdates.length > 0) {
-      console.log('Stock updated for tinctura:', stockUpdates);
+    if (section === 'tinturas') {
+      previousTintura = { ...record };
     }
-  }
+
+    Object.assign(record, dataToSave);
 
   } else {
     record = {
@@ -4545,39 +4478,19 @@ async function saveRecordFromForm(form) {
       createdAt: new Date().toISOString()
     };
 
-    // Calculate and save cost for tinturas
-    if (section === 'tinturas') {
-      const costs = calculateTinctureCost(record);
-      record.custoMateriaPrima = costs.custoMateriaPrima;
-      record.custoSolvente = costs.custoSolvente;
-      record.custoTotal = costs.custoTotal;
-
-      // Update stock automatically
-      const stockUpdates = updateStockForTinctura(record, null);
-      if (stockUpdates.length > 0) {
-        console.log('Stock updated for new tinctura:', stockUpdates);
-      }
-    }
     if (!vault.data[section]) vault.data[section] = [];
     vault.data[section].push(record);
   }
 
   record.modifiedAt = new Date().toISOString();
 
-  // Calculate and save cost for tinturas
   if (section === 'tinturas') {
-    const previousTintura = recordId 
-      ? (vault.data[section] || []).find(r => r.id === recordId)
-      : null;
-    
     const costs = calculateTinctureCost(record);
     record.custoMateriaPrima = costs.custoMateriaPrima;
     record.custoSolvente = costs.custoSolvente;
     record.custoTotal = costs.custoTotal;
 
-    // Update stock automatically
     const stockUpdates = updateStockForTinctura(record, previousTintura);
-    
     if (stockUpdates.length > 0) {
       console.log('Stock updated for tinctura:', stockUpdates);
     }
@@ -5402,7 +5315,7 @@ function renderBrandTraits(settings) {
   return traits.map(([label, value]) => `
     <div class="brand-trait">
       <span>${sanitizeHTML(label)}</span>
-      <strong>${sanitizeHTML(value || "â€”")}</strong>
+      <strong>${sanitizeHTML(value || "—")}</strong>
     </div>
   `).join("");
 }
@@ -5573,8 +5486,8 @@ function renderBrandView(container) {
         <div class="brand-system-panel">
           <h3>Tipografia</h3>
           <div class="brand-type-specimen">
-            <span style="font-family:${sanitizeHTML(resolveBrandFontStack(settings, "fontUiPreset", "ui"))}">Interface Â· ${sanitizeHTML(settings.fontUiPreset)}</span>
-            <strong style="font-family:${sanitizeHTML(resolveBrandFontStack(settings, "fontDisplayPreset", "display"))}">Títulos Â· ${sanitizeHTML(settings.fontDisplayPreset)}</strong>
+            <span style="font-family:${sanitizeHTML(resolveBrandFontStack(settings, "fontUiPreset", "ui"))}">Interface · ${sanitizeHTML(settings.fontUiPreset)}</span>
+            <strong style="font-family:${sanitizeHTML(resolveBrandFontStack(settings, "fontDisplayPreset", "display"))}">Títulos · ${sanitizeHTML(settings.fontDisplayPreset)}</strong>
           </div>
         </div>
 
@@ -6222,10 +6135,10 @@ function renderGraphNodePanel(nodeId) {
     panel.innerHTML = `
       <section class="graph-panel-section">
         <h3>${sanitizeHTML(node.missingTitle)}</h3>
-        <p>Esta nota ainda nÃÂ£o existe no cofre. Ela aparece nas ligaÃÂ§ÃÂµes quebradas da visÃÂ£o atual.</p>
+        <p>Esta nota ainda não existe no cofre. Ela aparece nas ligações quebradas da visão atual.</p>
       </section>
       <section class="graph-panel-section">
-        <h4>AÃÂ§ÃÂµes</h4>
+        <h4>Ações</h4>
         <div class="graph-panel-actions">
           <button class="primary-button" type="button" data-graph-create-title="${sanitizeHTML(node.missingTitle)}">Criar ficha</button>
         </div>
@@ -6258,15 +6171,15 @@ function renderGraphNodePanel(nodeId) {
     <section class="graph-panel-section">
       <h4>Resumo</h4>
       <div class="graph-stat-grid">
-        <div><span>ConexÃÂµes</span><strong>${sanitizeHTML(record.connections)}</strong></div>
+        <div><span>Conexões</span><strong>${sanitizeHTML(record.connections)}</strong></div>
         <div><span>Backlinks</span><strong>${sanitizeHTML(incoming.length)}</strong></div>
-        <div><span>SaÃÂ­das</span><strong>${sanitizeHTML(outgoing.length)}</strong></div>
-        <div><span>MenÃÂ§ÃÂµes</span><strong>${sanitizeHTML(record.mentions.length + record.mentionedBy.length)}</strong></div>
+        <div><span>Saídas</span><strong>${sanitizeHTML(outgoing.length)}</strong></div>
+        <div><span>Menções</span><strong>${sanitizeHTML(record.mentions.length + record.mentionedBy.length)}</strong></div>
       </div>
     </section>
 
     <section class="graph-panel-section">
-      <h4>AÃÂ§ÃÂµes</h4>
+      <h4>Ações</h4>
       <div class="graph-panel-actions">
         <button class="primary-button" type="button" data-open-record-section="${sanitizeHTML(record.section)}" data-open-record-id="${sanitizeHTML(record.id)}">Abrir ficha</button>
         <button class="secondary-button" type="button" data-graph-focus-node="${sanitizeHTML(nodeId)}">Focar no grafo</button>
@@ -6322,19 +6235,19 @@ function renderGraphEdgePanel(edgeId) {
   const fromNode = graphData.nodes?.get(edge.from);
   const toNode = graphData.nodes?.get(edge.to);
   const typeLabel = edge.type === 'mention'
-    ? 'MenÃÂ§ÃÂ£o textual'
+    ? 'Menção textual'
     : edge.type === 'broken'
-      ? 'LigaÃÂ§ÃÂ£o quebrada'
+      ? 'Ligação quebrada'
       : edge.relationGroup === 'solvent'
-        ? 'LigaÃÂ§ÃÂ£o de solvente'
+        ? 'Ligação de solvente'
         : edge.relationGroup === 'formula'
-          ? 'LigaÃÂ§ÃÂ£o de fÃÂ³rmula'
-          : 'LigaÃÂ§ÃÂ£o';
+          ? 'Ligação de fórmula'
+          : 'Ligação';
 
   panel.innerHTML = `
     <section class="graph-panel-section">
       <h3>${sanitizeHTML(typeLabel)}</h3>
-      <p>${sanitizeHTML(edge.title || 'ConexÃÂ£o sem descriÃÂ§ÃÂ£o adicional.')}</p>
+      <p>${sanitizeHTML(edge.title || 'Conexão sem descrição adicional.')}</p>
     </section>
 
     <section class="graph-panel-section">
@@ -6403,7 +6316,7 @@ function exportGraphAsSvg() {
 
   const svg = container.querySelector('svg');
   if (!svg) {
-    showMessage('N?o foi poss?vel exportar o SVG do grafo.', 'error');
+    showMessage('Não foi possível exportar o SVG do grafo.', 'error');
     return;
   }
 
@@ -6423,7 +6336,7 @@ function exportGraphAsImage() {
 
   const canvas = container.querySelector('canvas');
   if (!canvas) {
-    showMessage('NÃÂ£o foi possÃÂ­vel exportar a imagem do grafo.', 'error');
+    showMessage('Não foi possível exportar a imagem do grafo.', 'error');
     return;
   }
 
@@ -7003,7 +6916,7 @@ function normalizeRecordForStorage(record, section) {
 
   const normalized = { ...record };
   normalized.id = String(normalized.id || generateId());
-  normalized.title = String(normalized.title || normalized.nome || normalized.codigo || "Sem t?tulo").trim();
+  normalized.title = String(normalized.title || normalized.nome || normalized.codigo || "Sem título").trim();
   normalized.createdAt = normalized.createdAt || normalized.modifiedAt || new Date().toISOString();
   normalized.modifiedAt = normalized.modifiedAt || normalized.createdAt;
   normalized.history = Array.isArray(normalized.history) ? normalized.history : [];
@@ -7573,11 +7486,13 @@ async function loadVaultFromStorage() {
     vault.viewSettings = {};
   }
 
+  invalidateConnectionIndex();
   applyBrandSettings();
   showVault();
 }
 
 async function saveVault() {
+  invalidateConnectionIndex();
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(createVaultPayload()));
   } catch (e) {
@@ -7710,7 +7625,7 @@ function getLinkSuggestionItems(query, { materialOnly = false, stockReference = 
         detail: materialOnly || stockReference ? getFormulaMaterialDetail(record) : [
           record.codigo || record.codigoTeste || "",
           getSectionDef(record.section)?.singular || record.section
-        ].filter(Boolean).join(" Â· ")
+        ].filter(Boolean).join(" · ")
       };
     })
     .filter(Boolean)
